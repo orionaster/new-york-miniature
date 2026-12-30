@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>New York Miniature 4.7</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="一座可以在手心转动的纽约。旋转、放大，在昼夜光影中探索六处地标。">
+<meta name="theme-color" content="#ebe8e2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23252724'/%3E%3Cpath d='M12 38V21h7V12h4V4h2v8h4v15h6V15h3v23Z' fill='%23dcb878'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;overscroll-behavior:none}
+body{--ink:#282824;--gold:#906735;--muted:#645f57;--glass:rgba(255,254,250,.87);--fill:#292a27;--inv:#fffdf6;--line:#3a321e24;--pad:clamp(26px,3.45vw,68px);color:var(--ink);font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;transition:color .6s;user-select:none}
+body.night{--ink:#fff7e5;--gold:#ebbc7b;--muted:#c6c4c6;--glass:#222932e8;--line:#fcf5ee29;--fill:#e4b879;--inv:#241d1a}
+#studio,#studio:after,#view,#load,#err{position:fixed;inset:0;width:100%;height:100%}
+#studio{background:radial-gradient(ellipse at 53% 39%,#fffef9 0%,#eeeae2 55%,#d6d1c7 105%)}
+#studio:after{content:'';background:radial-gradient(ellipse at 52% 42%,#344052,#151e2b 58%,#090e15);opacity:0;transition:opacity .9s}
+.night #studio:after{opacity:1}
+#view{touch-action:none;outline:none;cursor:grab}
+#view:active{cursor:grabbing}
+#brand,#lights,#toolbar,#about,#tips,#panel,#list{position:fixed}
+#brand{left:var(--pad);top:calc(var(--pad) * .78 + env(safe-area-inset-top));pointer-events:none}
+.eyebrow{font:600 11px/1.4 "Segoe UI",Arial,sans-serif;text-transform:uppercase;color:var(--gold);letter-spacing:.25em;display:flex;align-items:center;gap:10px}
+.eyebrow:before{display:block;content:'';height:1px;width:30px;background:currentColor}
+h1{font:normal clamp(45px,4.35vw,78px)/.93 Georgia,"Times New Roman",serif;letter-spacing:-.055em;margin:16px 0 0 -.035em}
+h1 em{font-size:.91em;font-weight:400;letter-spacing:-.05em}
+button{font:inherit;font-size:14px;cursor:pointer;border:none;background:transparent;color:inherit;padding:0;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:color .24s,background .24s,transform .24s}
+button:active{transform:scale(.93)}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:hover{background:#9073411c}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.glass{background:var(--glass);box-shadow:0 6px 22px #36220510,0 1px 3px #2c271710,inset 0 0 0 1px #ffffff38;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#lights,.pair,#toolbar,#tips{display:flex;align-items:center}
+#lights{top:calc(var(--pad) * .78 + env(safe-area-inset-top));right:var(--pad);gap:14px}
+.pair{padding:5px;border-radius:40px;height:48px;gap:2px}
+.pair button{height:38px;border-radius:28px;padding:0 15px;gap:7px}
+.pair svg{width:18px}
+button[aria-pressed=true]{background:var(--fill);color:var(--inv)}
+#day[aria-pressed=true] svg{color:#f6d9a2}
+.round{width:48px;height:48px;border-radius:50%}
+#toolbar{bottom:calc(32px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:42px;padding:7px 10px;gap:2px}
+#toolbar button{height:44px;min-width:44px;border-radius:26px}
+#toolbar #places,#toolbar #auto{padding:0 15px}
+#toolbar>i{height:20px;width:1px;background:var(--line);margin:0 7px}
+#places svg:last-child{width:14px}
+#about,#tips{bottom:calc(47px + env(safe-area-inset-bottom));color:var(--muted);gap:8px}
+#about{left:var(--pad);padding:3px 0}
+#tips{right:var(--pad);font-size:13px;pointer-events:none}
+#tips svg,#about svg{width:18px}
+#panel,#list{border-radius:21px;padding:24px 26px}
+#panel{left:var(--pad);top:50%;transform:translateY(-38%);width:302px;max-height:70dvh;overflow:auto;animation:appear .33s ease-out}
+#panel.info{width:335px}
+@keyframes appear{from{opacity:0;margin-top:12px}to{opacity:1;margin-top:0}}
+#close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%}
+#close svg{width:18px}#panel h2{font:normal 28px/1.08 Georgia,serif;letter-spacing:-.035em;margin:20px 0 7px}
+#panel h3{font-size:15px;margin:0 0 12px}#panel p{font-size:14px;line-height:1.8;margin:10px 0;color:var(--muted)}
+#panel a{color:inherit}#panel footer{display:flex;gap:9px;align-items:center;padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
+#panel footer button{padding:6px;border-radius:20px}
+#panel footer button:last-child{margin-left:auto;color:var(--gold)}
+#list{bottom:calc(101px + env(safe-area-inset-bottom));left:50%;transform:translateX(-67%);width:290px;padding:9px;max-height:55dvh;overflow:auto}
+#list button{display:flex;justify-content:flex-start;gap:15px;padding:10px 15px;border-radius:15px;width:100%}
+#list b{font:italic 17px Georgia;color:var(--gold)}
+#list button span{color:var(--muted);font:14px Georgia}
+#load,#err{background:#ece8e1;place-content:center;display:grid;text-align:center;color:#654727;z-index:4}
+#load{font:italic 30px Georgia;transition:opacity .55s;pointer-events:none}#load i{background:#a98851;display:block;height:1px;animation:grow 1.12s alternate infinite;margin:20px auto;width:76px}
+@keyframes grow{from{transform:scaleX(.25)}to{transform:scaleX(1.6)}}
+#err{padding:25px}
+[hidden]{display:none!important}
+@media(max-width:940px){#tips{display:none}#panel{width:263px}}
+@media(max-width:740px){
+ body{--pad:19px}#brand,#lights{top:calc(23px + env(safe-area-inset-top))}h1{font-size:clamp(34px,9vw,46px);margin-top:10px}.eyebrow{font-size:10px;letter-spacing:.18em;gap:7px}.eyebrow:before{width:18px}
+ #lights{gap:7px}.pair{padding:4px;height:41px}.pair button{width:34px;height:33px;padding:0}.pair span,#about span,#auto span{display:none}.round{width:41px;height:41px}
+ #toolbar{bottom:calc(24px + env(safe-area-inset-bottom));padding:5px 7px;max-width:calc(100vw - 20px)}
+ #toolbar button{min-width:38px;height:41px}#toolbar #places{padding:0 10px;gap:5px}#toolbar #auto{padding:0 7px}#toolbar>i{margin:0 3px}
+ #about{top:calc(75px + env(safe-area-inset-top));bottom:auto;right:var(--pad);left:auto;width:40px;height:40px}
+ #panel,#panel.info{left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:auto;top:auto;transform:none;padding:15px 18px;max-height:47dvh}
+ #panel h2{margin:7px 0 5px;font-size:22px;display:inline-block;margin-right:9px}#panel h3{display:inline-block;margin:0;font-size:13px}#panel p{font-size:14px;margin:4px 0}#panel footer{padding-top:5px;margin-top:5px}
+ #list{transform:translateX(-50%);bottom:calc(87px + env(safe-area-inset-bottom))}
+}
+@media(max-height:590px){body{--pad:16px}#toolbar{bottom:12px}#about,#tips{bottom:23px}h1{font-size:36px}#panel,#panel.info{width:245px;left:10px;bottom:74px;max-height:65dvh;top:auto;transform:none;padding:14px}#list{bottom:74px}}
+
+.detail #tips,.detail #brand{opacity:0}
+#tips,#brand{transition:opacity .3s}
+#list{width:230px}
+@media(max-height:780px) and (min-width:741px){#toolbar{bottom:15px;padding:4px 8px}#about,#tips{bottom:27px}}
+@media(max-width:740px){#about{background:var(--glass);border-radius:50%}}
+.clean #brand,.clean #tips,.clean #about,.clean #toolbar,.clean .pair,.clean #list,.clean #panel{display:none}.clean #full{opacity:.56}.clean #full:hover{opacity:1}
+
+#load,#err{background:#161b24;color:#ebceb2}
+body.night{--glass:#131a24cb;--fill:#e6c395;--line:#fff2dc26}
+#brand,#tips,#about{text-shadow:0 2px 10px #15161b66}
+h1{font-size:clamp(33px,3.35vw,64px)}
+@media(max-width:740px){h1{font-size:clamp(24px,7.4vw,37px)}.pair button{width:31px}.eyebrow{font-size:9px}}
+
+#gold svg{color:#eeb071}#gold[aria-pressed=true] svg{color:#633716}@media(max-width:740px){#gold svg{display:none}#gold span{display:inline;font-size:11px}#gold{width:59px}#lights{gap:4px}.pair button{width:27px}.pair{gap:0}}@media(max-width:395px){#lights{right:10px}#brand{left:12px}h1{font-size:24px}.pair button{width:25px}#gold{width:52px}}@media(max-width:352px){#lights{top:95px}}
+
+#sounds[aria-pressed=true]{background:var(--fill);color:var(--inv)}
+@media(max-width:365px){#toolbar button{min-width:33px}#toolbar #places{padding:0 4px}#toolbar>i{margin:0 2px}#toolbar{gap:0;padding-inline:5px}}
+@media(min-width:741px){#toolbar #sounds{padding:0 13px;font-size:13px}}
+@media(max-width:740px){#sounds span{display:none}}
+
+#toolbar{white-space:nowrap}
+#tips{font-size:12px;max-width:calc(50% - 365px)}
+@media(max-width:1240px){#tips{display:none}}
+#list{scrollbar-width:thin;scrollbar-color:#ab927b44 transparent}
+#unfold{position:fixed;bottom:env(safe-area-inset-bottom);left:50%;margin-left:-38px;width:76px;height:42px;border-radius:40px 40px 0 0}
+#unfold i{display:block;width:38px;height:4px;border-radius:3px;background:#ffefd8bb;box-shadow:0 1px 4px #0009;transition:.16s}
+#unfold:hover{background:none}#unfold:hover i,#unfold:focus-visible i{background:#ffe3b4;width:53px}
+.folded #brand,.folded #lights,.folded #about,.folded #tips,.folded #toolbar,.folded #list,.folded #panel,.clean #unfold{display:none}
+#view.pan{cursor:move}
+@media(max-width:895px){#about{bottom:auto;top:calc(84px + env(safe-area-inset-top));right:var(--pad);left:auto}#about span{display:none}}
+@media(max-width:740px){
+ #toolbar{padding:4px;gap:0}
+ #toolbar #places,#toolbar #auto{padding:0 5px}
+ #toolbar #places{gap:3px}
+ #toolbar #places svg:last-child,#toolbar>i{display:none}
+ #toolbar button{min-width:clamp(34px,10.9vw,44px)}
+ #toolbar svg{width:19px}
+}
+@media(max-width:370px){#toolbar #places{font-size:0;gap:0}#toolbar button{min-width:clamp(29px,11.3vw,41px)}}
+@media(max-width:352px){#about{top:calc(146px + env(safe-area-inset-top))}}
+</style><!--
+Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+fflate
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Liberty portrait adapted from Aphrodite, Lincoln 3D Scans, Oliver Laric and The Collection, Lincoln. https://www.lincoln3dscans.co.uk/info
+-->
+</head>
+<body class="night">
+<div id="studio"></div>
+<canvas id="view" tabindex="0" aria-label="纽约微缩模型，拖动旋转，右键或双指平移，指向缩放"></canvas>
+<div id="brand"><div class="eyebrow">City Series &nbsp; 4.7</div><h1>New York<br><em>Miniature</em></h1></div>
+<div id="lights"><div class="pair glass"><button id="day" aria-label="日间" aria-pressed="false" data-symbol="sun"><span>日间</span></button><button id="dusk" title="深灰摄影棚" aria-label="展览" aria-pressed="true" data-symbol="dusk"><span>展览</span></button><button id="gold" aria-label="黄金时刻" title="Golden Hour · 黄金时刻 (G)" aria-pressed="false" data-symbol="gold"><span>黄金时刻</span></button><button id="night" aria-label="夜间" aria-pressed="false" data-symbol="moon"><span>夜间</span></button></div><button id="full" class="glass round" data-symbol="full" aria-label="全屏" title="全屏"></button></div>
+<div id="tips"><i data-symbol="mouse"></i>拖动旋转 · 右键平移 · 指向缩放</div>
+<button id="about" aria-label="作品信息" data-symbol="info"><span>作品信息</span></button>
+<div id="toolbar" class="glass">
+<button id="places" data-symbol="city" aria-expanded="false">地标<i data-symbol="up"></i></button><i></i>
+<button id="sounds" aria-label="开启城市声音" aria-pressed="false"></button><button id="auto" aria-label="自动旋转" title="自动旋转" aria-pressed="false" data-symbol="play"><span>自动旋转</span></button><i></i>
+<button id="pan" title="切换到平移 (P)" aria-label="切换到平移" aria-pressed="false" data-symbol="pan"></button><button id="minus" data-symbol="minus" title="缩小" aria-label="缩小"></button><button id="plus" data-symbol="plus" title="放大" aria-label="放大"></button><i></i>
+<button id="reset" data-symbol="reset" title="视角复位" aria-label="视角复位"></button><i></i><button id="fold" data-symbol="fold" title="隐藏界面 (H)" aria-label="隐藏界面" aria-controls="toolbar"></button></div>
+<button id="unfold" aria-label="显示界面" title="显示界面 (H)" aria-controls="toolbar" hidden><i></i></button>
+<div id="list" hidden class="glass"></div>
+<section id="panel" hidden class="glass" aria-live="polite"><button id="close" aria-label="关闭" data-symbol="close"></button><div id="caption"></div></section>
+<div id="load">New York Miniature<i></i></div><div id="err" hidden></div>
+<div id="still" hidden style="position:fixed;inset:0;background:#101522;color:#eee"><img style="width:100%;height:100%;object-fit:contain" alt="纽约微缩模型黄昏全景实机截图"><p style="position:absolute;bottom:4%;left:5%;right:5%;text-align:center;background:#141921eb;padding:12px;border-radius:12px">静态预览 · 当前无法使用 WebGL 2<br>这是实际渲染截图，无法旋转或缩放。请启用硬件加速后刷新。</p></div>
+<script>window.showStill=()=>{const p=document.getElementById('still'); p.hidden=false;p.querySelector('img').src="data:image/jpeg;base64,PHOTO_DATA";for(const e of document.body.children)if(e!==p&&e.tagName!=='SCRIPT')e.style.display='none'};window.fail=msg=>{if(!document.getElementById('still').hidden)return;let e=document.getElementById('err');e.hidden=false;e.textContent='模型载入失败，请在支持 WebGL 2 的浏览器中打开。 '+msg};addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason))</script>
+<script src="app.js"></script>
+</body></html>
+

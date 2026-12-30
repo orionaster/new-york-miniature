@@ -1,0 +1,16 @@
+{
+  "name": "new-york-miniature",
+  "private": true,
+  "type": "module",
+  "version": "4.7.0",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
