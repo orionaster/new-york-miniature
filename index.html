@@ -115,7 +115,10 @@ h1{font-size:clamp(33px,3.35vw,64px)}
 }
 @media(max-width:370px){#toolbar #places{font-size:0;gap:0}#toolbar button{min-width:clamp(29px,11.3vw,41px)}}
 @media(max-width:352px){#about{top:calc(146px + env(safe-area-inset-top))}}
-</style><!--
+#load{z-index:12;background:radial-gradient(ellipse at center,#273143,#10161e);line-height:1.3}
+ #stage47,#help47,#err{font:14px/1.65 system-ui,sans-serif;color:#e4e5e8;letter-spacing:.025em}
+ #help47{pointer-events:auto}#err{z-index:15}#err a,#help47 a{color:#f6d99e;display:inline-block;padding:14px 10px}
+ #load i{height:2px;margin:20px auto}#err b{display:block;font-size:18px;margin-bottom:8px}</style><!--
 Three.js
 The MIT License
 
@@ -163,7 +166,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 Liberty portrait adapted from Aphrodite, Lincoln 3D Scans, Oliver Laric and The Collection, Lincoln. https://www.lincoln3dscans.co.uk/info
 -->
-</head>
+<link rel="modulepreload" href="./softbox.js"><link rel="modulepreload" href="./arcade-data.js"><link rel="modulepreload" href="./asset-data.js"><link rel="modulepreload" href="./material-data.js"><link rel="modulepreload" href="./liberty.data.js"></head>
 <body class="night">
 <div id="studio"></div>
 <canvas id="view" tabindex="0" aria-label="纽约微缩模型，拖动旋转，右键或双指平移，指向缩放"></canvas>
@@ -179,9 +182,12 @@ Liberty portrait adapted from Aphrodite, Lincoln 3D Scans, Oliver Laric and The 
 <button id="unfold" aria-label="显示界面" title="显示界面 (H)" aria-controls="toolbar" hidden><i></i></button>
 <div id="list" hidden class="glass"></div>
 <section id="panel" hidden class="glass" aria-live="polite"><button id="close" aria-label="关闭" data-symbol="close"></button><div id="caption"></div></section>
-<div id="load">New York Miniature<i></i></div><div id="err" hidden></div>
+<div id="load">New York Miniature<i></i><span role="status" id="stage47">正在载入微缩纽约…</span><span id="help47" hidden><a href="./">重新加载</a> · <a href="./still.jpg">查看静态图</a></span></div><div id="err" hidden></div>
 <div id="still" hidden style="position:fixed;inset:0;background:#101522;color:#eee"><img style="width:100%;height:100%;object-fit:contain" alt="纽约微缩模型黄昏全景实机截图"><p style="position:absolute;bottom:4%;left:5%;right:5%;text-align:center;background:#141921eb;padding:12px;border-radius:12px">静态预览 · 当前无法使用 WebGL 2<br>这是实际渲染截图，无法旋转或缩放。请启用硬件加速后刷新。</p></div>
-<script>window.showStill=()=>{const p=document.getElementById('still'); p.hidden=false;p.querySelector('img').src="data:image/jpeg;base64,PHOTO_DATA";for(const e of document.body.children)if(e!==p&&e.tagName!=='SCRIPT')e.style.display='none'};window.fail=msg=>{if(!document.getElementById('still').hidden)return;let e=document.getElementById('err');e.hidden=false;e.textContent='模型载入失败，请在支持 WebGL 2 的浏览器中打开。 '+msg};addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason))</script>
-<script src="app.js"></script>
+<script>window.showStill=()=>{const p=document.getElementById('still'); p.hidden=false;p.querySelector('img').src="./still.jpg";for(const e of document.body.children)if(e!==p&&e.tagName!=='SCRIPT')e.style.display='none'};window.fail=()=>{if(!document.getElementById('still').hidden)return;document.getElementById('load').hidden=true;let e=document.getElementById('err');e.hidden=false;e.innerHTML='<div><b>暂时无法载入 3D 场景</b>请检查网络，或使用 Safari、Chrome 打开。<br><a href="./">重新加载</a> · <a href="./still.jpg">查看静态图</a></div>'};
+ addEventListener('error',()=>{if(!document.getElementById('load').hidden)window.fail()});
+ setTimeout(()=>{document.getElementById('help47').hidden=false},13000)
+ </script>
+<script type="module">import("./scene-3a1392643c.js").catch(window.fail)</script><script nomodule>window.showStill()</script>
 </body></html>
 
